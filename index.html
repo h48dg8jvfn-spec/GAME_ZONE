@@ -1,0 +1,292 @@
+[27.11.2026 21:51] А Жаннатга Йул: <!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAME ZONE</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10101c;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{
+ background:#19192b;padding:20px;
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+.logo{color:#a77aff;font-size:25px;font-weight:bold}
+nav a{color:white;text-decoration:none;margin:8px}
+.hero{padding:45px 10px;background:linear-gradient(120deg,#32146b,#10101c)}
+.hero h1{font-size:38px}
+.hero span{color:#a77aff}
+input{
+ padding:13px;width:85%;max-width:400px;
+ border:0;border-radius:10px;
+}
+.games{padding:25px}
+.cards{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:18px;
+}
+.card{
+ background:#22223a;padding:22px;
+ border-radius:15px;
+}
+.card .emoji{font-size:48px}
+button{
+ background:#8755ff;color:white;border:0;
+ padding:12px 22px;border-radius:9px;
+ cursor:pointer;font-size:15px;margin:5px;
+}
+button:hover{background:#a17bff}
+#gameArea{
+ background:#1c1c32;margin:20px auto;
+ padding:20px;border-radius:15px;
+ max-width:600px;min-height:220px;
+}
+canvas{
+ background:#080812;max-width:100%;
+ border:2px solid #8755ff;border-radius:10px;
+}
+.hidden{display:none}
+#back{background:#555}
+footer{padding:25px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🎮 GAME ZONE</div>
+<nav>
+<a href="#">Bosh sahifa</a>
+<a href="#games">O‘yinlar</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>GAME <span>ZONE</span></h1>
+<p>O‘yinlar olamiga xush kelibsiz!</p>
+<input id="search" placeholder="O‘yin qidirish..." oninput="searchGames()">
+</section>
+
+<section class="games" id="games">
+<h2>🔥 Barcha o‘yinlar</h2>
+<div class="cards">
+
+<div class="card" data-name="Tezkor bosish">
+<div class="emoji">🎯</div>
+<h3>Tezkor bosish</h3>
+<p>10 soniyada ko‘proq ball yig‘ing!</p>
+<button onclick="quickGame()">O‘ynash</button>
+</div>
+
+<div class="card" data-name="Matematika">
+<div class="emoji">🧠</div>
+<h3>Matematika</h3>
+<p>Misollarni yeching!</p>
+<button onclick="mathGame()">O‘ynash</button>
+</div>
+
+<div class="card" data-name="Mashina poygasi">
+<div class="emoji">🏎️</div>
+<h3>Mashina poygasi</h3>
+<p>Mashinalardan qoching!</p>
+<button onclick="carGame()">O‘ynash</button>
+</div>
+
+<div class="card" data-name="Snake ilon">
+<div class="emoji">🐍</div>
+<h3>Snake</h3>
+<p>Olma yig‘ing va o‘sing!</p>
+<button onclick="snakeGame()">O‘ynash</button>
+</div>
+
+</div>
+</section>
+
+<section id="gameArea" class="hidden">
+<h2 id="gameTitle">O‘yin</h2>
+<p id="info"></p>
+<div id="play"></div>
+<button id="back" onclick="backHome()">⬅ Orqaga</button>
+</section>
+
+<footer>© 2026 GAME ZONE</footer>
+
+<script>
+let timer;
+let interval;
+let score=0;
+let running=false;
+let animation;
+
+function showGame(name){
+ document.getElementById("games").classList.add("hidden");
+ document.getElementById("gameArea").classList.remove("hidden");
+ document.getElementById("gameTitle").innerText=name;
+ document.getElementById("play").innerHTML="";
+ document.getElementById("info").innerText="";
+}
+
+function backHome(){
+ clearInterval(timer);
+ clearInterval(interval);
+ cancelAnimationFrame(animation);
+ running=false;
+ document.getElementById("gameArea").classList.add("hidden");
+ document.getElementById("games").classList.remove("hidden");
+}
+
+function searchGames(){
+ let v=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".card").forEach(c=>{
+ c.style.display=c.dataset.name.toLowerCase().includes(v)?"block":"none";
+ });
+}
+
+// TEZKOR BOSISH
+function quickGame(){
+ showGame("🎯 Tezkor bosish");
+ score=0;
+ let p=document.getElementById("play");
+ let info=document.getElementById("info");
+ info.innerText="10 soniya qoldi!";
+ p.innerHTML='<h2 id="points">Ball: 0</h2><button id="hit" style="font-size:25px">BOS! 🎯</button>';
+ document.getElementById("hit").onclick=()=>{
+ if(running && score>=0){
+ score++;
+ document.getElementById("points").innerText="Ball: "+score;
+ }
+ };
+ running=true;
+ let time=10;
+ clearInterval(timer);
+[27.11.2026 21:51] А Жаннатга Йул: timer=setInterval(()=>{
+ time--;
+ info.innerText=time+" soniya qoldi!";
+ if(time<=0){
+ clearInterval(timer);
+ running=false;
+ info.innerText="O‘yin tugadi! Natijangiz: "+score+" ball!";
+ p.innerHTML+='<h3>👏 Barakalla!</h3>';
+ }
+ },1000);
+}
+
+// MATEMATIKA
+function mathGame(){
+ showGame("🧠 Matematika");
+ let a,b,answer,points=0;
+ let p=document.getElementById("play");
+ p.innerHTML='<h2 id="question"></h2><input id="answer" type="number" placeholder="Javobni yozing"><br><button onclick="checkMath()">Tekshirish</button><h3 id="mathResult"></h3><h3 id="mathPoints">Ball: 0</h3>';
+ function next(){
+ a=Math.floor(Math.random()*20)+1;
+ b=Math.floor(Math.random()*20)+1;
+ answer=a+b;
+ document.getElementById("question").innerText=a+" + "+b+" = ?";
+ document.getElementById("answer").value="";
+ }
+ window.checkMath=function(){
+ let v=document.getElementById("answer").value;
+ if(v==="")return;
+ if(Number(v)===answer){
+ points++;
+ document.getElementById("mathResult").innerText="To‘g‘ri! 🎉";
+ }else{
+ document.getElementById("mathResult").innerText="Xato! Javob: "+answer;
+ }
+ document.getElementById("mathPoints").innerText="Ball: "+points;
+ next();
+ };
+ next();
+}
+
+// MASHINA POYGASI
+function carGame(){
+ showGame("🏎️ Mashina poygasi");
+ let p=document.getElementById("play");
+ p.innerHTML='<p>⬅ ➡ tugmalari bilan mashinani boshqaring</p><canvas id="race" width="300" height="420"></canvas><br><button onclick="moveCar(-1)">⬅</button><button onclick="moveCar(1)">➡</button><button onclick="carGame()">Qayta boshlash</button>';
+ let c=document.getElementById("race");
+ let ctx=c.getContext("2d");
+ let lane=1,enemyX=150,enemyY=-70,points=0;
+ running=true;
+ window.moveCar=function(d){lane=Math.max(0,Math.min(2,lane+d));};
+ let key=e=>{
+ if(e.key==="ArrowLeft")moveCar(-1);
+ if(e.key==="ArrowRight")moveCar(1);
+ };
+ window.addEventListener("keydown",key);
+ let old=animation;
+ let last=0;
+ function draw(t){
+ if(!running)return;
+ if(t-last>16){
+ last=t;
+ ctx.clearRect(0,0,300,420);
+ ctx.fillStyle="#333";ctx.fillRect(30,0,240,420);
+ ctx.strokeStyle="white";ctx.setLineDash([20,15]);ctx.beginPath();ctx.moveTo(110,0);ctx.lineTo(110,420);ctx.moveTo(190,0);ctx.lineTo(190,420);ctx.stroke();ctx.setLineDash([]);
+ enemyY+=4;
+ if(enemyY>440){enemyY=-70;enemyX=[70,150,230][Math.floor(Math.random()*3)];points++;}
+ let px=[70,150,230][lane];
+ ctx.font="32px Arial";
+ ctx.fillText("🚗",px-17,370);
+ ctx.fillText("🚙",enemyX-17,enemyY+25);
+ document.getElementById("info").innerText="Ball: "+points;
+ if(enemyY>330 && enemyY<390 && Math.abs(px-enemyX)<35){
+ running=false;
+ document.getElementById("info").innerText="O‘yin tugadi! Ball: "+points;
+ window.removeEventListener("keydown",key);
+ return;
+ }
+ }
+ animation=requestAnimationFrame(draw);
+ }
+ animation=requestAnimationFrame(draw);
+}
+
+// SNAKE
+function snakeGame(){
+ showGame("🐍 Snake");
+ let p=document.getElementById("play");
+ p.innerHTML='<p>⬆⬇⬅➡ tugmalari bilan boshqaring</p><canvas id="snake" width="320" height="320"></canvas><br><button onclick="snakeGame()">Qayta boshlash</button>';
+ let c=document.getElementById("snake");
+ let ctx=c.getContext("2d");
+ let s=[{x:8,y:8}],dx=1,dy=0;
+ let food={x:13,y:10};
+ let points=0;
+ running=true;
+ let key=e=>{
+ if(e.key==="ArrowUp"&&dy!==1){dx=0;dy=-1}
+ if(e.key==="ArrowDown"&&dy!==-1){dx=0;dy=1}
+ if(e.key==="ArrowLeft"&&dx!==1){dx=-1;dy=0}
+ if(e.key==="ArrowRight"&&dx!==-1){dx=1;dy=0}
+ };
+ window.addEventListener("keydown",key);
+ function draw(){
+ if(!running)return;
+ let head={x:s[0].x+dx,y:s[0].y+dy};
+ if(head.x<0||head.x>=16||head.y<0||head.y>=16||s.some(v=>v.x===head.x&&v.y===head.y)){
+ running=false;
+ document.getElementById("info").innerText="O‘yin tugadi! Ball: "+points;
+ window.removeEventListener("keydown",key);
+ return;
+ }
+ s.unshift(head);
+ if(head.x===food.x&&head.y===food.y){
+ points++;
+ food={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)};
+ }else{s.pop();}
+ ctx.fillStyle="#080812";ctx.fillRect(0,0,320,320);
+ ctx.fillStyle="#a77aff";
+ s.forEach(v=>ctx.fillRect(v.x*20,v.y*20,18,18));
+ ctx.font="20px Arial";ctx.fillText("🍎",food.x*20,food.
+[27.11.2026 21:51] А Жаннатга Йул: y*20+18);
+ document.getElementById("info").innerText="Ball: "+points;
+ animation=setTimeout(draw,130);
+ }
+ draw();
+}
+</script>
+</body>
+</html>
